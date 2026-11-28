@@ -1,9 +1,9 @@
 package dev.recrate;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 public class Testat1Test {
 
@@ -87,5 +87,73 @@ public class Testat1Test {
         v3.removeElement(3);
 
         assertTrue(v3.equals(new SparseVector(10)));
+    }
+
+    @Test 
+    void addAllSimilarIdexElements(){
+        int length = 10;
+
+        SparseVector v = new SparseVector(length);
+        SparseVector u = new SparseVector(length);
+
+        v.setElement(1, 1);
+        v.setElement(2, 2);
+        v.setElement(3, 3);
+        v.setElement(4, 4);
+
+        u.setElement(1, 1);
+        u.setElement(2, 2);
+        u.setElement(3, 3);
+        u.setElement(4, 4);
+
+        v.add(u);
+
+        for (int index = 1; index < 5; index++) {
+           assertEquals(v.getElement(index), index*2); 
+        }
+    }
+
+    @Test 
+    void addAllDiffrentIndexElements(){
+        int length = 10;
+
+        SparseVector v = new SparseVector(length);
+        SparseVector u = new SparseVector(length);
+
+        v.setElement(1, 1);
+        v.setElement(3, 3);
+
+        u.setElement(2, 2);
+        u.setElement(4, 4);
+
+        v.add(u);
+
+        for (int index = 1; index < 5; index++) {
+           assertEquals(v.getElement(index), index); 
+        }
+    }
+
+    @Test 
+    void addMixedIdexElements(){
+        int length = 10;
+
+        SparseVector v = new SparseVector(length);
+        SparseVector u = new SparseVector(length);
+
+        v.setElement(1, 1);
+        v.setElement(2, 2);
+        v.setElement(4, 4);
+
+        u.setElement(2, 2);
+        u.setElement(3, 3);
+        u.setElement(4, 4);
+        u.setElement(5, 5);
+
+        v.add(u);
+
+        for (int index = 1; index < 6; index++) {
+            if(index % 2 == 0) assertEquals(v.getElement(index), index*2); 
+            else assertEquals(v.getElement(index), index);
+        }
     }
 }
