@@ -89,8 +89,19 @@ public class Testat1Test {
         assertTrue(v3.equals(new SparseVector(10)));
     }
 
+    @Test
+    void vectorIsEqualToItself() {
+        SparseVector v = new SparseVector(0);
+        assertTrue(v.equals(v));
+
+        SparseVector v2 = new SparseVector(4);
+        v2.setElement(1, 2.0);
+        v2.setElement(2, 2);
+        assertTrue(v2.equals(v2));
+    }
+
     @Test 
-    void addAllSimilarIdexElements(){
+    void addAllSimilarIndexElements() {
         int length = 10;
 
         SparseVector v = new SparseVector(length);
@@ -114,7 +125,7 @@ public class Testat1Test {
     }
 
     @Test 
-    void addAllDiffrentIndexElements(){
+    void addAllDifferentIndexElements() {
         int length = 10;
 
         SparseVector v = new SparseVector(length);
@@ -134,7 +145,7 @@ public class Testat1Test {
     }
 
     @Test 
-    void addMixedIdexElements(){
+    void addMixedIndexElements() {
         int length = 10;
 
         SparseVector v = new SparseVector(length);
@@ -152,7 +163,7 @@ public class Testat1Test {
         v.add(u);
 
         for (int index = 1; index < 6; index++) {
-            if(index % 2 == 0) assertEquals(v.getElement(index), index*2); 
+            if (index % 2 == 0) assertEquals(v.getElement(index), index*2);
             else assertEquals(v.getElement(index), index);
         }
     }
