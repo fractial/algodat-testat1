@@ -24,7 +24,7 @@ class SparseVector implements ISparseVector {
     }
 
     private Node head;
-    private final int length;
+    private final int length; // dimension of the vec
 
     public SparseVector() {
         this(0);
@@ -43,11 +43,13 @@ class SparseVector implements ISparseVector {
     public void setElement(int index, double value) {
         isValidIndex(index);
 
+        // Avoid null values by removing an node if it is "0.0"
         if (value == 0.0) {
             removeElement(index);
             return;
         }
 
+        // Empty list or new start node
         if (head == null || head.index > index) {
             head = new Node(index, value, head);
             return;
@@ -55,11 +57,13 @@ class SparseVector implements ISparseVector {
 
         Node current = head;
 
+        // Iterate to the correct index
         while (current.next != null && current.next.index <= index) current = current.next;
 
         if (current.index == index) {
             current.value = value;
         } else {
+            // Append new node
             current.next = new Node(index, value, current.next);
         }
     }
@@ -67,22 +71,34 @@ class SparseVector implements ISparseVector {
     @Override
     public double getElement(int index) {
         isValidIndex(index);
+
+        // Iterate from head to selected index
         for (Node n = head; n != null && n.index <= index; n = n.next) {
-             if (n.index == index) return n.value;
+            // Returns value of found index
+            if (n.index == index) return n.value;
         }
+
+        // If the index is not found
         return 0.0;
     }
 
     @Override
     public void removeElement(int index) {
         isValidIndex(index);
+
+        // There is no node that can be removed
         if (head == null) return;
+        
         if (head.index == index) {
             head = head.next;
             return;
         }
+
+        // Rest from here is mostly equals to the setElement
         Node current = head;
+        
         while (current.next != null && current.next.index < index) current = current.next;
+        
         if (current.next != null && current.next.index == index) current.next = current.next.next;
     }
 
@@ -144,6 +160,7 @@ class SparseVector implements ISparseVector {
     public void add(SparseVector other) {
         if (other == null) throw new IllegalArgumentException();
         if (other.length != length) throw new IllegalArgumentException();
+        // if (length == 0) return; // If length is "0" just break out
 
         Node temp = new Node(-1, 0.0, head);
         Node previous = temp;
