@@ -49,7 +49,7 @@ class SparseVector implements ISparseVector {
             return;
         }
 
-        // Empty list or new start node
+        // Empty list or new head node
         if (head == null || head.index > index) {
             head = new Node(index, value, head);
             return;
@@ -121,56 +121,56 @@ class SparseVector implements ISparseVector {
 
 
     @Override
-    public void add(SparseVektor other){
+    public void add(SparseVector other){
         if (other == null) throw new NullPointerException("Null vektor given");
         if (this.getLength() != other.getLength()) throw new IllegalArgumentException("diffrent dimensions");
         if (this.getLength() == 0) return;
 
-        this.start = add(this, other).start;
+        this.head = add(this, other).head;
     }
 
-    private static SparseVektor add (SparseVektor left, SparseVektor right){
-        Node left_current = left.start;
-        Node right_current = right.start;
+    private static SparseVector add(SparseVector left, SparseVector right){
+        Node left_current = left.head;
+        Node right_current = right.head;
 
-        SparseVektor result = new SparseVektor(left.getLength());
-        result.start = new Node(0, -1, null);
-        Node result_current = result.start;
+        SparseVector result = new SparseVector(left.getLength());
+        result.head = new Node(0, -1, null);
+        Node result_current = result.head;
 
         while (left_current != null && right_current != null){
-            if(left_current.getIndex() < right_current.getIndex()) {
-                result_current.setNext(new Node(left_current.getIndex(), left_current.getValue(), null));
-                left_current = left_current.getNext();
+            if(left_current.index < right_current.index) {
+                result_current.next = new Node(left_current.index, left_current.value, null);
+                left_current = left_current.next;
 
-            } else if (left_current.getIndex() == right_current.getIndex()) {
-                double left_x = left_current.getValue();
-                double right_x = right_current.getValue();
-                int index = left_current.getIndex();
+            } else if (left_current.index == right_current.index) {
+                double left_x = left_current.value;
+                double right_x = right_current.value;
+                int index = left_current.index;
 
-                left_current = left_current.getNext();
-                right_current = right_current.getNext();
+                left_current = left_current.next;
+                right_current = right_current.next;
 
                 if(left_x + right_x == 0) continue;
-                result_current.setNext(new Node(index, left_x+right_x, null));
+                result_current.next = new Node(index, left_x+right_x, null);
 
             } else {
-                result_current.setNext(new Node(right_current.getIndex(), right_current.getValue(), null));
-                right_current = right_current.getNext();
+                result_current.next = new Node(right_current.index, right_current.value, null);
+                right_current = right_current.next;
             }
-            result_current = result_current.getNext();
+            result_current = result_current.next;
         }
 
         while (left_current != null) {
-            result_current.setNext(new Node(left_current.getIndex(), left_current.getValue(), null));
-            result_current = result_current.getNext();
-            left_current = left_current.getNext();
+            result_current.next = new Node(left_current.index, left_current.value, null);
+            result_current = result_current.next;
+            left_current = left_current.next;
         }
         while (right_current != null) {
-            result_current.setNext(new Node(right_current.getIndex(), right_current.getValue(), null));
-            result_current = result_current.getNext();
-            right_current = right_current.getNext();
+            result_current.next =new Node(right_current.index, right_current.value, null);
+            result_current = result_current.next;
+            right_current = right_current.next;
         }
-        result.start = result.start.getNext();
+        result.head = result.head.next;
 
         return result;
     }
