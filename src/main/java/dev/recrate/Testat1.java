@@ -121,41 +121,36 @@ class SparseVector implements ISparseVector {
 
 
     public void add(SparseVector other) {
-        if (other == null) throw new IllegalArgumentException();
-        if (other.length != length) throw new IllegalArgumentException();
-        if (length == 0) return;
+        if (other == null || other.length != length) throw new IllegalArgumentException();
 
-        // SparseVector r = new SparseVector(length);
-        Node current = head;
-        Node o = other.head;
-        Node previous = null;
+        Node current = head, o = other.head, previous = null;
 
-        while (current != null || o != null) {
-            if (o == null || (current != null && current.index < o.index)) {
-                // only the left Vector has this index
-
+        while (o != null) {   // Rest von this bleibt unverändert, also reicht o
+            if (current != null && current.index < o.index) {
+                // nur links: weitergehen
                 previous = current;
                 current = current.next;
-            } else if (current == null || o.index < current.index)) {
-                // only the right Vector has this index
-
-                if (previous != null) {
-                    previous.index = o.index;
-                    previous.value = o.value;
-                    previous.next = current;
-                    o = o.next;
-                }
+            } else if (current == null || o.index < current.index) {
+                // nur rechts: neuen Knoten vor current einfügen
+                Node n = new Node(o.index, o.value, current);
+                if (previous == null) head = n; else previous.next = n;
+                previous = n;
+                o = o.next;
             } else {
-                // add both Vectors together
-
-                if (current.value + o.value == 0.0) {
-                    previous.next = current.next;
-                } else current.value = current.value + o.value;
-                current = current.next; o = o.next;
+                // beide: addieren
+                double sum = current.value + o.value;
+                if (sum == 0.0) {
+                    if (previous == null) head = current.next; else previous.next = current.next;
+                    // previous bleibt, da current entfernt wurde
+                } else {
+                    current.value = sum;
+                    previous = current;
+                }
+                current = current.next;
+                o = o.next;
             }
         }
     }
-
 
     /*
     @Override
