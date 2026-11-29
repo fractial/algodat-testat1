@@ -128,28 +128,30 @@ class SparseVector implements ISparseVector {
         // SparseVector r = new SparseVector(length);
         Node current = head;
         Node o = other.head;
+        Node previous = null;
 
         while (current != null || o != null) {
-            int i;
-            double val;
-
-            // only the left Vector has this index
             if (o == null || (current != null && current.index < o.index)) {
-                i = left.index;
-                val = current.value;
+                // only the left Vector has this index
+
+                previous = current;
                 current = current.next;
-            }
-            // only the right Vector has this index
-            else if (current == null || o.index < current.index)) {
-                 i = o.index;
-                 val = o.value;
-                 o = o.next;
-            }
-            // add both Vectors together
-            else {
-                i = current.index;
-                if (current.value + o.value != 0.0) current.value = current.value + o.value;
-                current.next; o.next
+            } else if (current == null || o.index < current.index)) {
+                // only the right Vector has this index
+
+                if (previous != null) {
+                    previous.index = o.index;
+                    previous.value = o.value;
+                    previous.next = current;
+                    o = o.next;
+                }
+            } else {
+                // add both Vectors together
+
+                if (current.value + o.value == 0.0) {
+                    previous.next = current.next;
+                } else current.value = current.value + o.value;
+                current = current.next; o = o.next;
             }
         }
     }
