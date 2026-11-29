@@ -119,6 +119,97 @@ class SparseVector implements ISparseVector {
         return a == b;
     }
 
+
+    @Override
+    public void add(SparseVector other){
+        if (other == null) throw new NullPointerException("Null vektor given");
+        if (this.getLength() != other.getLength()) throw new IllegalArgumentException("diffrent dimensions");
+        if (this.getLength() == 0) return;
+
+        this.head = add(this, other).head;
+    }
+
+    private static SparseVector add(SparseVector left, SparseVector right){
+        Node left_current = left.head;
+        Node right_current = right.head;
+
+        SparseVector result = new SparseVector(left.getLength());
+        result.head = new Node(0, -1, null);
+        Node result_current = result.head;
+
+        while (left_current != null && right_current != null){
+            if(left_current.index < right_current.index) {
+                result_current.next = new Node(left_current.index, left_current.value, null);
+                left_current = left_current.next;
+
+            } else if (left_current.index == right_current.index) {
+                double left_x = left_current.value;
+                double right_x = right_current.value;
+                int index = left_current.index;
+
+                left_current = left_current.next;
+                right_current = right_current.next;
+
+                if(left_x + right_x == 0) continue;
+                result_current.next = new Node(index, left_x+right_x, null);
+
+            } else {
+                result_current.next = new Node(right_current.index, right_current.value, null);
+                right_current = right_current.next;
+            }
+            result_current = result_current.next;
+        }
+
+        while (left_current != null) {
+            result_current.next = new Node(left_current.index, left_current.value, null);
+            result_current = result_current.next;
+            left_current = left_current.next;
+        }
+        while (right_current != null) {
+            result_current.next =new Node(right_current.index, right_current.value, null);
+            result_current = result_current.next;
+            right_current = right_current.next;
+        }
+        result.head = result.head.next;
+
+        return result;
+    }
+
+
+    /*
+    public void add(SparseVector other) {
+        if (other == null || other.length != length) throw new IllegalArgumentException();
+
+        Node current = head, o = other.head, previous = null;
+
+        while (o != null) {   // Rest von this bleibt unverändert, also reicht o
+            if (current != null && current.index < o.index) {
+                // nur links: weitergehen
+                previous = current;
+                current = current.next;
+            } else if (current == null || o.index < current.index) {
+                // nur rechts: neuen Knoten vor current einfügen
+                Node n = new Node(o.index, o.value, current);
+                if (previous == null) head = n; else previous.next = n;
+                previous = n;
+                o = o.next;
+            } else {
+                // beide: addieren
+                double sum = current.value + o.value;
+                if (sum == 0.0) {
+                    if (previous == null) head = current.next; else previous.next = current.next;
+                    // previous bleibt, da current entfernt wurde
+                } else {
+                    current.value = sum;
+                    previous = current;
+                }
+                current = current.next;
+                o = o.next;
+            }
+        }
+    }
+
+    /*
     @Override
     public void add(SparseVector other) {
         if (other == null) throw new IllegalArgumentException();
