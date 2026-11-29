@@ -1,9 +1,8 @@
 package dev.recrate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class Testat1Test {
 
@@ -98,6 +97,14 @@ public class Testat1Test {
         v2.setElement(1, 2.0);
         v2.setElement(2, 2);
         assertTrue(v2.equals(v2));
+    }
+
+    @Test
+    void addNullVector() {
+        SparseVector v = new SparseVector();
+        SparseVector u = new SparseVector();
+
+        assertDoesNotThrow(() -> v.add(u));
     }
 
     @Test 

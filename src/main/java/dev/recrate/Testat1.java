@@ -120,6 +120,7 @@ class SparseVector implements ISparseVector {
     }
 
 
+    @Override
     public void add(SparseVektor other){
         if (other == null) throw new NullPointerException("Null vektor given");
         if (this.getLength() != other.getLength()) throw new IllegalArgumentException("diffrent dimensions");
