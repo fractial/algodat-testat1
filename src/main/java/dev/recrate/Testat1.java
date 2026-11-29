@@ -120,6 +120,62 @@ class SparseVector implements ISparseVector {
     }
 
 
+    public void add(SparseVektor other){
+        if (other == null) throw new NullPointerException("Null vektor given");
+        if (this.getLength() != other.getLength()) throw new IllegalArgumentException("diffrent dimensions");
+        if (this.getLength() == 0) return;
+
+        this.start = add(this, other).start;
+    }
+
+    private static SparseVektor add (SparseVektor left, SparseVektor right){
+        Node left_current = left.start;
+        Node right_current = right.start;
+
+        SparseVektor result = new SparseVektor(left.getLength());
+        result.start = new Node(0, -1, null);
+        Node result_current = result.start;
+
+        while (left_current != null && right_current != null){
+            if(left_current.getIndex() < right_current.getIndex()) {
+                result_current.setNext(new Node(left_current.getIndex(), left_current.getValue(), null));
+                left_current = left_current.getNext();
+
+            } else if (left_current.getIndex() == right_current.getIndex()) {
+                double left_x = left_current.getValue();
+                double right_x = right_current.getValue();
+                int index = left_current.getIndex();
+
+                left_current = left_current.getNext();
+                right_current = right_current.getNext();
+
+                if(left_x + right_x == 0) continue;
+                result_current.setNext(new Node(index, left_x+right_x, null));
+
+            } else {
+                result_current.setNext(new Node(right_current.getIndex(), right_current.getValue(), null));
+                right_current = right_current.getNext();
+            }
+            result_current = result_current.getNext();
+        }
+
+        while (left_current != null) {
+            result_current.setNext(new Node(left_current.getIndex(), left_current.getValue(), null));
+            result_current = result_current.getNext();
+            left_current = left_current.getNext();
+        }
+        while (right_current != null) {
+            result_current.setNext(new Node(right_current.getIndex(), right_current.getValue(), null));
+            result_current = result_current.getNext();
+            right_current = right_current.getNext();
+        }
+        result.start = result.start.getNext();
+
+        return result;
+    }
+
+
+    /*
     public void add(SparseVector other) {
         if (other == null || other.length != length) throw new IllegalArgumentException();
 
